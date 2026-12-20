@@ -306,6 +306,24 @@ Charts are single-series, drawn as inline SVG: a line for anything over time
 a chart shows is also written out underneath, so the graph is never the only way
 to read a number.
 
+## PPL Home Screen widget
+
+`widget/ppl-widget.js` is a medium Home Screen widget for PPL, run by the free
+Scriptable app on iPhone. The top shows this month's gym days as a percentage,
+with rest days left out (13 sessions, 4 rest days and 2 missed days is 13 of 15,
+or 87%), and the share of days eaten clean. Under that are the last eight
+weeks: a gym column and an ate-clean column per week, a square a day.
+
+iOS gives a widget no way into a web app's storage, so the widget reads the
+newest `ppl-backup-*.json` in iCloud Drive › Scriptable. Export a backup from
+the Plan tab into that folder whenever the widget should catch up. It counts
+only up to the day the backup was saved, so the days after it are unknown
+rather than missed.
+
+Setup: paste the file into a new script in Scriptable, add a medium Scriptable
+widget to the Home Screen, long-press it, Edit Widget, and pick the script.
+Set `PPL_URL` at the top of the file to make a tap open PPL.
+
 ## Weekly
 
 The fifth app, at `/week/`. A task list where a week is the unit: put things
