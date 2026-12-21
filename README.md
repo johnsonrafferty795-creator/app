@@ -316,7 +316,7 @@ weeks: a gym column and an ate-clean column per week, a square a day.
 
 iOS gives a widget no way into a web app's storage, so the widget reads the
 newest `ppl-backup-*.json` in iCloud Drive › Scriptable. Export a backup from
-the Plan tab into that folder whenever the widget should catch up. It counts
+the bottom of the Month tab into that folder whenever the widget should catch up. It counts
 only up to the day the backup was saved, so the days after it are unknown
 rather than missed.
 

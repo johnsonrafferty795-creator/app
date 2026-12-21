@@ -6,7 +6,8 @@
 //
 // Where the numbers come from: PPL keeps everything inside the web app, and
 // iOS gives a widget no way in. So this reads the newest backup PPL exports.
-// Plan tab > Export a backup > Save to Files > iCloud Drive > Scriptable.
+// Month tab, at the bottom > Export a backup > Save to Files > iCloud Drive >
+// Scriptable.
 // Do that whenever you want the widget brought up to date.
 //
 // Rest days are not counted against you: 13 sessions, 4 rest days and 2 missed
