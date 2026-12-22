@@ -76,6 +76,7 @@ function compute(days, asOf) {
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
   return {
     month: MONTHS[today.getMonth()],
+    upTo: `${today.getDate()} ${MONTHS[today.getMonth()].slice(0, 3).toUpperCase()}`,
     gym, planned, gymPct: pct(gym, planned),
     clean, cleanDays, cleanPct: pct(clean, cleanDays),
     weeks,
@@ -175,7 +176,7 @@ function build(stats, size) {
     row.addSpacer();
     text(row, s, font, colour);
   };
-  line(stats.month.toUpperCase(), Font.semiboldSystemFont(12), C.mute);
+  line(`${stats.month.toUpperCase()} · TO ${stats.upTo}`, Font.semiboldSystemFont(12), C.mute);
   line(`${stats.gym} of ${stats.planned} gym days`, Font.mediumSystemFont(15), C.mute);
   line(stats.cleanPct === null ? "Ate clean: —" : `${stats.cleanPct}% ate clean`,
     Font.semiboldSystemFont(15), C.clean);
@@ -200,7 +201,10 @@ function message(lines, size) {
   return w;
 }
 
-// The newest ppl-backup-*.json in iCloud Drive > Scriptable.
+// The newest ppl-backup-*.json in iCloud Drive > Scriptable. "Newest" is the
+// date written inside the file, since the date iCloud gives a file that has not
+// been downloaded yet is not always right. The few most recent files are
+// opened and compared.
 async function latestBackup() {
   let fm;
   try { fm = FileManager.iCloud(); } catch (e) { fm = FileManager.local(); }
@@ -209,12 +213,23 @@ async function latestBackup() {
     .filter((f) => /^ppl-backup-.*\.json$/.test(f))
     .map((f) => fm.joinPath(dir, f));
   if (!files.length) return null;
-  files.sort((a, b) => fm.modificationDate(b) - fm.modificationDate(a));
-  const path = files[0];
-  if (fm.isFileStoredIniCloud(path) && !fm.isFileDownloaded(path)) {
-    await fm.downloadFileFromiCloud(path);
+  files.sort((a, b) => (fm.modificationDate(b) || 0) - (fm.modificationDate(a) || 0));
+
+  let best = null;
+  for (const path of files.slice(0, 4)) {
+    try {
+      if (fm.isFileStoredIniCloud(path) && !fm.isFileDownloaded(path)) {
+        await fm.downloadFileFromiCloud(path);
+      }
+      const backup = JSON.parse(fm.readString(path));
+      if (!backup || !backup.data) continue;
+      const at = backup.exportedAt ? new Date(backup.exportedAt).getTime() : 0;
+      if (!best || at > best.at) best = { at, backup };
+    } catch (e) {
+      /* one unreadable file should not hide the others */
+    }
   }
-  return JSON.parse(fm.readString(path));
+  return best ? best.backup : null;
 }
 
 async function main() {
@@ -235,6 +250,9 @@ async function main() {
   } catch (e) {
     widget = message(["Could not read the backup.", String(e.message || e)], size);
   }
+
+  // Without this, iOS picks its own time to redraw, often hours later.
+  widget.refreshAfterDate = new Date(Date.now() + 15 * 60 * 1000);
 
   if (config.runsInWidget) Script.setWidget(widget);
   else await widget.presentMedium();
