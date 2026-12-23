@@ -1,6 +1,7 @@
 // Gym days this month as a percentage, days eaten clean, and the last 8 weeks of both.
 // Everything is logged by the buttons on the widget itself: no backup file, nothing to refresh.
-// SEED: past days from a PPL backup, by day: { "2026-12-01": "gc" }. g gym, r rest day, c ate clean.
+// SEED: past days from a PPL backup, by day: { "2026-12-01": "gc" }. g gym, r rest day, c ate clean,
+// ? gym not known, ! eating not known: such a day is left out of that percentage, not counted as missed.
 const SEED = {};
 
 const DAY = 86400000;
@@ -37,8 +38,8 @@ function stats(ctx) {
   const from = Math.max(dayAt(year, month, 1), known.length ? Math.min(...known) : today);
   let gym = 0, planned = 0, clean = 0, days = 0;
   for (let d = from; d <= today; d++) {
-    if (has(log, d, "g")) { gym++; planned++; } else if (!has(log, d, "r") && d < today) planned++;
-    if (has(log, d, "c")) { clean++; days++; } else if (d < today) days++;
+    if (has(log, d, "g")) { gym++; planned++; } else if (!has(log, d, "r") && !has(log, d, "?") && d < today) planned++;
+    if (has(log, d, "c")) { clean++; days++; } else if (!has(log, d, "!") && d < today) days++;
   }
   const monday = weekOf(today, 1)[0];
   const weeks = [7, 6, 5, 4, 3, 2, 1, 0].map(i => {
