@@ -1,0 +1,6 @@
+# written by the widget checker, made anew on each run
+*
+!.gitignore
+!widget.js
+!widget.json
+!look.json
