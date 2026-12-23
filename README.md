@@ -327,8 +327,9 @@ Set `PPL_URL` at the top of the file to make a tap open PPL.
 ## Gym Month, the Claude app widget
 
 `widget/claude/` is the same widget built for the Claude app on iPhone (iOS 26.4
-or later). It is logged by its own buttons (Gym, Rest, Clean, for today or
-yesterday), so it needs no backup file. Its log is separate from PPL's: neither
+or later). It is logged on the widget itself, so it needs no backup file: the two
+lines at the top right on medium, buttons on the other sizes (large can also log
+yesterday). Its log is separate from PPL's: neither
 can see the other. `SEED` at the top of `widget.js` takes past days copied from
 a PPL backup.
 

@@ -79,6 +79,18 @@ const top = (s, size, font) => HStack({ spacing: 12, maxWidth: "infinity" },
   t(s.hero, size, "bold", { contentTransition: "numericText", accentable: true, privacy: true, fixedSize: true }), Spacer({ minLength: 0 }),
   VStack({ align: "trailing", spacing: 6 }, t(s.gymLine, font, "semibold", { minScale: 0.8, privacy: true }), t(s.cleanLine, font, "semibold", { color: CLEAN, minScale: 0.8, privacy: true })));
 
+// Medium: the 2 lines at the top right log today. Gym goes round as PPL's Month tab does: gone, rest, empty.
+const tapLine = (words, color, icon, label, args) => Button({ action: "log", args }, HStack({ spacing: 6, height: 32 },
+  t(words, 15, "semibold", { color, minScale: 0.8, privacy: true }), Icon(icon, { font: 17, color, style: icon === "circle" ? "regular" : "fill", label })));
+const tapTop = s => {
+  const gym = has(s.log, s.today, "g"), rest = has(s.log, s.today, "r"), clean = has(s.log, s.today, "c");
+  return HStack({ spacing: 12, maxWidth: "infinity", height: 64 },
+    t(s.hero, 48, "bold", { contentTransition: "numericText", accentable: true, privacy: true, fixedSize: true }), Spacer({ minLength: 0 }),
+    VStack({ align: "trailing", spacing: 0 },
+      tapLine(s.gymLine, INK, gym ? "check-circle" : rest ? "bed" : "circle", gym ? "Gym today, done" : rest ? "Gym today, rest day" : "Gym today, not done", gym ? { mark: "r", on: true, back: 0 } : { mark: rest ? "r" : "g", on: !rest, back: 0 }),
+      tapLine(s.cleanLine, CLEAN, clean ? "check-circle" : "circle", clean ? "Ate clean today, done" : "Ate clean today, not done", { mark: "c", on: !clean, back: 0 })));
+};
+
 // The month as a calendar of blocks, 1 for each of the two.
 const monthBlock = (s, mark, name, color, width) => {
   const lead = (partsOf(dayAt(s.year, s.month, 1)).weekday + 6) % 7, first = dayAt(s.year, s.month, 1);
@@ -101,7 +113,7 @@ widget = {
     },
     pickDay(ctx) { ctx.state.backUntil = backOf(ctx) ? 0 : ctx.now + 10 * 60000; },   // goes back to today by itself
   },
-  leftOut: { small: ["pickDay"] },
+  leftOut: { small: ["pickDay"], medium: ["pickDay"] },
   lockScreen: {
     circular: ctx => { const s = stats(ctx); return Gauge({ value: s.planned ? s.gym / s.planned : 0, max: 1, valueLabel: s.planned ? String(share(s.gym, s.planned)) : "0", label: "Gym", style: "circularCapacity" }); },
     rectangular: ctx => { const s = stats(ctx); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" }, Text("Gym " + s.hero, { font: 15, weight: "semibold", lineLimit: 1 }), Text(s.planned ? s.gym + " of " + s.planned + " in " + s.mon : "Starts today", { font: 15, lineLimit: 1 }), Text(s.cleanLine, { font: 15, lineLimit: 1 })); },
@@ -116,7 +128,7 @@ widget = {
     if (f === "small") return VStack(root, VStack({ align: "leading", spacing: 2 }, t(s.planned ? "Gym in " + s.mon : "Gym", 15, "regular", { color: CLEAN }),
       t(s.hero, 34, "bold", { contentTransition: "numericText", accentable: true, privacy: true }), t(s.cleanLine, 13, "semibold", { color: CLEAN, minScale: 0.8, privacy: true })), gap,
       HStack({ spacing: 8, maxWidth: "infinity", margin: { horizontal: -4, bottom: -4 } }, logButton(ctx, s, 0, "g", "Gym", "Gym", 36), logButton(ctx, s, 0, "c", "Clean", "Ate clean", 36)));
-    if (f === "medium") return VStack(root, top(s, 34, 15), gap, chart(s, W, 34, 12), gap, buttons(ctx, s, 32));
+    if (f === "medium") return VStack(root, tapTop(s), gap, chart(s, W, 38, 12), weekLabels(s));
     const block = (h, w) => VStack({ align: "leading", spacing: 8 }, t("Last 8 weeks", 13, "regular", { color: CLEAN }), chart(s, w, h, 13), VStack({ width: w }, weekLabels(s)));
     if (f === "large") return VStack(root, top(s, 48, 17), gap, block(H - 58 - 40 - 32 - 48, W), gap, buttons(ctx, s, 40));
     const months = w => HStack({ spacing: 24, align: "top" }, monthBlock(s, "g", "Gym", INK, (w - 24) / 2), monthBlock(s, "c", "Ate clean", CLEAN, (w - 24) / 2));
